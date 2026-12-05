@@ -25,6 +25,7 @@ const Position HOMING_POSITION = {x : 0, y : MIN_Y}; // Homing position
 const float MIN_SPEED = 2; // Minimum speed mm/s
 const float MAX_SPEED = 300; // Maximum speed mm/s
 const float DEFAULT_SPEED = 5; // Velocity of the pen mm/s
+const float HOME_SPEED = 10; // Speed for the return to home after a drawing (G28) mm/s
 
 // Tolerance for comparing positions
 const float MAX_DELTA = 0.1;

@@ -17,6 +17,8 @@ Position currentPosition = HOMING_POSITION;
 
 // Targets
 Position *linearTargetPosition = nullptr;
+Position linearTargetStorage; // reused, so moves don't leak memory
+bool homingMove = false;       // true while gliding home at HOME_SPEED
 Arc *arcTarget = nullptr;
 int delayUntil;
 
@@ -27,6 +29,8 @@ int lastUpdate;
 float speed = DEFAULT_SPEED;
 
 // Static functions
+void internalEnableTool(bool enable);
+
 /**
  * @brief Returns the angle between two points in radians (-
  */
@@ -122,7 +126,7 @@ void updateLinearMove(float delta)
     if (!linearTargetPosition)
         return;
 
-    float travelDistance = speed * delta;
+    float travelDistance = (homingMove ? HOME_SPEED : speed) * delta;
 
     // Calculate the distance to the target point
     float dx = currentPosition.x - linearTargetPosition->x;
@@ -141,6 +145,7 @@ void updateLinearMove(float delta)
     if (arePositionsEqual(currentPosition, *linearTargetPosition))
     {
         linearTargetPosition = nullptr;
+        homingMove = false;
     }
 }
 
@@ -194,6 +199,7 @@ void resetTargets()
 {
     linearTargetPosition = nullptr;
     arcTarget = nullptr;
+    homingMove = false;
 }
 
 // Public methods
@@ -217,9 +223,20 @@ void homeXY()
 void linearMove(Position &position)
 {
     resetTargets();
-    linearTargetPosition = new Position();
-    linearTargetPosition->x = position.x;
-    linearTargetPosition->y = position.y;
+    linearTargetStorage = position;
+    linearTargetPosition = &linearTargetStorage;
+}
+
+// G28: lift the pen, wait for it to rise, then glide home slowly
+// (homeXY() jumps straight there, which slams the arms; it's only used at power-up)
+void returnHome()
+{
+    resetTargets();
+    internalEnableTool(false);
+    waitFor(LIFT_WAIT);
+    linearTargetStorage = HOMING_POSITION;
+    linearTargetPosition = &linearTargetStorage;
+    homingMove = true;
 }
 
 void arcMove(Position center, bool clockwise, Position *end)

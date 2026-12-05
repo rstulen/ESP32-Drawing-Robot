@@ -52,8 +52,8 @@ void executeLine(GCodeLine &gline)
     }
     else if (gline.cmd == "G28")
     {
-        Serial.println("G28: Homing XY");
-        homeXY();
+        Serial.println("G28: Returning home slowly");
+        returnHome();
     }
     else if (gline.cmd == "M3")
     {

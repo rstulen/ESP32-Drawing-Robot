@@ -16,6 +16,8 @@ void waitFor(int delayMs);
 
 void homeXY();
 
+void returnHome();
+
 void linearMove(Position &position);
 
 void arcMove(Position center, bool clockwise = true, Position *end = nullptr);

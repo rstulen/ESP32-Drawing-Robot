@@ -28,9 +28,9 @@ const initialConfig: Config = {
   maxY: 125,
   homeX: 0,
   homeY: 25,
-  speed: 100,
-  minSpeed: 10,
-  maxSpeed: 200,
+  speed: 5,
+  minSpeed: 2,
+  maxSpeed: 300,
 };
 
 export function App() {
