@@ -1,0 +1,44 @@
+name: Build firmware
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install PlatformIO
+        run: pip install platformio
+
+      - name: Build firmware (web page + ESP32 code, merged into one file)
+        run: pio run -t mergebin
+
+      - name: Keep the firmware file with this run
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware-merged
+          path: .pio/build/lolin_c3_mini/firmware-merged.bin
+
+      - name: Publish as the "latest-build" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest-build --yes --cleanup-tag || true
+          gh release create latest-build .pio/build/lolin_c3_mini/firmware-merged.bin \
+            --title "Latest firmware build" \
+            --notes "Built automatically from commit ${{ github.sha }}. Download firmware-merged.bin and load it with web.esphome.io."
