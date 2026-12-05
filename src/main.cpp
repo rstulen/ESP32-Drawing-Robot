@@ -40,6 +40,7 @@ void setup()
   if (MDNS.begin(LOCAL_DOMAIN)) {
     Serial.print("mDNS responder started. Access device at: http://");
     Serial.print(LOCAL_DOMAIN);
+    Serial.print(".local");
     Serial.println("/");
   } else {
     Serial.println("Error setting up mDNS responder!");
