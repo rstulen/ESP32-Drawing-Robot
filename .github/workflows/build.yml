@@ -22,11 +22,21 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install PlatformIO
-        run: pip install platformio
+      - name: Install PlatformIO and esptool
+        run: pip install platformio "esptool>=4.7,<5"
 
-      - name: Build firmware (web page + ESP32 code, merged into one file)
-        run: pio run -t mergebin
+      - name: Build firmware (web page + ESP32 code)
+        run: pio run
+
+      - name: Merge into one file for web.esphome.io
+        run: |
+          B=.pio/build/lolin_c3_mini
+          BOOT_APP0=$(find ~/.platformio/packages/framework-arduinoespressif32* -name boot_app0.bin | head -1)
+          echo "boot_app0: $BOOT_APP0"
+          python -m esptool --chip esp32c3 merge_bin -o $B/firmware-merged.bin \
+            --flash_mode qio --flash_freq 80m --flash_size 4MB \
+            0x0 $B/bootloader.bin 0x8000 $B/partitions.bin 0xe000 "$BOOT_APP0" 0x10000 $B/firmware.bin
+          ls -l $B/firmware-merged.bin
 
       - name: Keep the firmware file with this run
         uses: actions/upload-artifact@v4
